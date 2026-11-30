@@ -1,7 +1,13 @@
 import { extract } from 'tar-stream'
 import { createGunzip } from 'node:zlib'
 import { Readable } from 'node:stream'
-import { archivePackageOf, parseDecomposition, parseGoal, parseProof } from './snapshot-parse'
+import {
+  archivePackageOf,
+  isActiveProofPath,
+  parseDecomposition,
+  parseGoal,
+  parseProof,
+} from './snapshot-parse'
 import type { UnsorrySnapshot } from './snapshot-parse'
 
 /**
@@ -56,11 +62,12 @@ async function fetchSnapshot(token: string): Promise<UnsorrySnapshot | null> {
 
   ext.on('entry', (header, stream, next) => {
     const rel = relativePath(header.name)
-    // One pass over the tarball: active proof records (attribution), archived proof
+    // One pass over the tarball: active proof records (attribution — repo library and
+    // suite-pinned benchmark libraries, ADR-038), archived proof
     // records (so the hardest, mostly-archived proofs reach the Showcase), and goal
     // records (per-goal difficulty for the Showcase ranking).
     const isAisp = header.name.endsWith('.aisp')
-    const isProof = isAisp && rel.startsWith('library/index/')
+    const isProof = isActiveProofPath(rel)
     const isArchivedProof = isAisp && ARCHIVED_PROOF_RE.test(rel)
     const isGoal = isAisp && rel.startsWith('goals/')
     // Authoritative parent→subs decomposition records (ADR-037). Top-level

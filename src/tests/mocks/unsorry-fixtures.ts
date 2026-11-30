@@ -98,6 +98,15 @@ export const LIBRARY_INDEX_S4S3S3 = `⟦Ω:Lemma⟧{sha≜099627ba2c13; goal≜s
 ⟦Π:Provenance⟧{solver≜Rauxon; agent≜rauxon-1; provider≜claude; model≜opus; effort≜xhigh; attempts≜2; solve_s≜445}
 `
 
+/** Real suite-pinned index record — `targets/putnam-v1/_verify/library/index/ec0fd44b….aisp`
+ *  (unsorry ADR-099/ADR-116: benchmark proofs index at their suite's pin, not `library/index`). */
+export const SUITE_INDEX_PUTNAM_1966_A6_S1 = `𝔸5.1.lemma.ec0fd44b9caa@2026-11-01
+γ≔unsorry.lemma.index
+⟦Ω:Lemma⟧{sha≜ec0fd44b9caa0447d99f93ba87e39a198dc8def36c3223d68e36c2bb83f88419; goal≜putnam-1966-a6-s1; name≜putnam_1966_a6_sqrt_identity}
+⟦Σ:Source⟧{src≜goals/putnam-1966-a6-s1.lean}
+⟦Π:Provenance⟧{solver≜xiejiamincyq; agent≜xie-huashuotx-6c7f; provider≜claude; model≜sonnet; effort≜xhigh; attempts≜2; solve_s≜1535}
+`
+
 /** A record with no solver (must be skipped by the map builder). */
 export const LIBRARY_INDEX_NO_SOLVER = `⟦Ω:Lemma⟧{sha≜deadbeef; goal≜some-other-goal; name≜foo}
 `

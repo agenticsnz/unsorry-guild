@@ -89,6 +89,17 @@ export function parseProof(text: string): SnapshotProof | null {
   return { goal: f.goal, solver, name: f.name, provider, model, provedOn }
 }
 
+/** Active verified-proof index records: the repo library (`library/index/`) and every
+ *  benchmark suite's pinned library (`targets/<suite>/_verify/library/index/`), where
+ *  unsorry ADR-099/ADR-116 index suite obligations and their sub-lemmas. */
+const ACTIVE_PROOF_RE = /^(?:targets\/[^/]+\/_verify\/)?library\/index\/[^/]+\.aisp$/
+
+/** Whether a snapshot-relative path is an active verified-proof index record (ADR-038).
+ *  The one definition both the tarball snapshot and the GitHub-API scan use. Pure. */
+export function isActiveProofPath(relPath: string): boolean {
+  return ACTIVE_PROOF_RE.test(relPath)
+}
+
 const ARCHIVE_PKG_RE = /^packages\/(unsorry-archive-[^/]+)\//
 
 /** The archive package (`unsorry-archive-<n>`) a snapshot-relative path lives in,

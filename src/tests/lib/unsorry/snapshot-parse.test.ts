@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
   archivePackageOf,
+  isActiveProofPath,
   parseGoal,
   parseProof,
   parseDecomposition,
@@ -14,6 +15,30 @@ import type { Decomposition } from '@/lib/unsorry/types'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (n: string) => readFileSync(join(here, '../../mocks/aisp', n), 'utf8')
+
+describe('isActiveProofPath', () => {
+  it('accepts the repo verified-proof index', () => {
+    expect(isActiveProofPath('library/index/abc.aisp')).toBe(true)
+  })
+
+  it('accepts a suite-pinned benchmark index (unsorry ADR-099/ADR-116)', () => {
+    expect(
+      isActiveProofPath('targets/putnam-v1/_verify/library/index/ec0fd44b.aisp'),
+    ).toBe(true)
+    expect(
+      isActiveProofPath('targets/combibench-v1/_verify/library/index/7ff34fb5.aisp'),
+    ).toBe(true)
+  })
+
+  it('rejects archives, goals, non-.aisp files, and nested or non-_verify target paths', () => {
+    expect(isActiveProofPath('packages/unsorry-archive-0008/library/index/7112a44.aisp')).toBe(false)
+    expect(isActiveProofPath('goals/putnam-1966-a6-s1.aisp')).toBe(false)
+    expect(isActiveProofPath('library/index/readme.md')).toBe(false)
+    expect(isActiveProofPath('library/index/sub/abc.aisp')).toBe(false)
+    expect(isActiveProofPath('targets/putnam-v1/library/index/abc.aisp')).toBe(false)
+    expect(isActiveProofPath('targets/putnam-v1/_verify/library/Unsorry/X.lean')).toBe(false)
+  })
+})
 
 describe('archivePackageOf', () => {
   it('extracts the archive package from an archived path', () => {
