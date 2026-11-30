@@ -1,6 +1,7 @@
 import { REVALIDATE_SECONDS, rawRepoUrl, treesApiUrl } from './constants'
 import { parseLibraryIndexRecord } from './aisp'
 import { UnsorryFetchError } from './fetchers'
+import { isActiveProofPath } from './snapshot-parse'
 import type { GoalSolver } from './types'
 
 interface TreeEntry {
@@ -22,7 +23,7 @@ function githubApiHeaders(): Record<string, string> {
   }
 }
 
-/** List every library/index/*.aisp path via the GitHub Git Trees API. */
+/** List every active proof-index path (repo + suite-pinned, ADR-038) via the GitHub Git Trees API. */
 export async function listLibraryIndexPaths(): Promise<string[]> {
   const res = await fetch(treesApiUrl(), {
     next: { revalidate: REVALIDATE_SECONDS },
@@ -33,7 +34,7 @@ export async function listLibraryIndexPaths(): Promise<string[]> {
   }
   const data = (await res.json()) as { tree?: TreeEntry[] }
   return (data.tree ?? [])
-    .filter((t) => t.type === 'blob' && t.path.startsWith('library/index/') && t.path.endsWith('.aisp'))
+    .filter((t) => t.type === 'blob' && isActiveProofPath(t.path))
     .map((t) => t.path)
 }
 
